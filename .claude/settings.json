@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__00d17f96-8f64-45e3-80e0-a2b1d6068caf__save_issue",
+      "mcp__00d17f96-8f64-45e3-80e0-a2b1d6068caf__save_comment",
+      "mcp__e4c6bc01-3818-4578-8678-902bcde02fe0__notion-create-pages",
+      "mcp__e4c6bc01-3818-4578-8678-902bcde02fe0__notion-update-page",
+      "mcp__ec3daec8-b2c2-4e9a-b8bf-9f6ffe0fe28c__slack_send_message"
+    ]
+  }
+}
