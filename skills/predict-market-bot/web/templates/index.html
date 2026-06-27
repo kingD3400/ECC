@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediction Market Bot — Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --surface2: #1e1e1e;
+      --border: #2a2a2a;
+      --text: #e0e0e0;
+      --muted: #666;
+      --green: #00c97a;
+      --red: #ff4757;
+      --blue: #4dabf7;
+      --yellow: #ffd43b;
+      --purple: #cc5de8;
+      --font: 'Courier New', Courier, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { font-size: 15px; font-weight: bold; color: var(--green); letter-spacing: 1px; }
+    .logo span { color: var(--muted); font-size: 11px; margin-left: 8px; }
+    .status-pill {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 20px;
+      background: var(--surface2); border: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .status-dot.active { background: var(--green); animation: pulse 1.5s infinite; }
+    .status-dot.error { background: var(--red); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      padding: 5px 12px; border-radius: 4px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text); cursor: pointer;
+      font-family: var(--font); font-size: 12px; transition: all 0.15s;
+    }
+    .btn:hover { background: var(--border); }
+    .btn.primary { background: var(--green); color: #000; border-color: var(--green); }
+    .btn.primary:hover { background: #00a863; }
+    .badge {
+      background: var(--surface2); color: var(--yellow);
+      border: 1px solid var(--border); border-radius: 3px;
+      padding: 2px 8px; font-size: 11px;
+    }
+
+    .main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .stat-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .stat-value { font-size: 22px; font-weight: bold; }
+    .stat-sub { color: var(--muted); font-size: 10px; margin-top: 2px; }
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+    .neutral { color: var(--text); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+    .panel-header strong { color: var(--text); }
+    .panel-body { padding: 16px; }
+
+    .chart-wrap { position: relative; height: 220px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+         padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); font-weight: normal; }
+    td { padding: 7px 10px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+    .pill {
+      display: inline-block; padding: 1px 7px; border-radius: 3px;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .pill-green { background: rgba(0,201,122,0.15); color: var(--green); border: 1px solid rgba(0,201,122,0.3); }
+    .pill-red { background: rgba(255,71,87,0.15); color: var(--red); border: 1px solid rgba(255,71,87,0.3); }
+    .pill-yellow { background: rgba(255,212,59,0.15); color: var(--yellow); border: 1px solid rgba(255,212,59,0.3); }
+    .pill-blue { background: rgba(77,171,247,0.15); color: var(--blue); border: 1px solid rgba(77,171,247,0.3); }
+    .pill-purple { background: rgba(204,93,232,0.15); color: var(--purple); border: 1px solid rgba(204,93,232,0.3); }
+    .truncate { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .empty { color: var(--muted); padding: 20px; text-align: center; font-size: 12px; }
+    .last-update { color: var(--muted); font-size: 10px; margin-top: 12px; text-align: right; }
+    .failure-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .failure-item:last-child { border-bottom: none; }
+    .failure-item .type { font-size: 10px; color: var(--yellow); text-transform: uppercase; margin-bottom: 3px; }
+    .failure-item .lesson { color: var(--muted); font-size: 11px; }
+    .failure-item .market { font-size: 11px; margin-bottom: 2px; }
+    .metrics-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .metric { flex: 1; min-width: 80px; }
+    .metric-label { color: var(--muted); font-size: 10px; margin-bottom: 2px; }
+    .metric-value { font-size: 15px; font-weight: bold; }
+    #toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 10px 16px; font-size: 12px;
+      display: none; z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    ◈ PREDICT-MARKET-BOT
+    <span>Paper Trading</span>
+  </div>
+  <div class="header-actions">
+    <div class="status-pill">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Loading...</span>
+    </div>
+    <span class="badge" id="modeBadge">PAPER</span>
+    <button class="btn primary" onclick="triggerRun()">▶ Run Now</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Stats Bar -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card">
+      <div class="stat-label">Bankroll</div>
+      <div class="stat-value" id="statBankroll">—</div>
+      <div class="stat-sub" id="statPnl">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Win Rate</div>
+      <div class="stat-value" id="statWinRate">—</div>
+      <div class="stat-sub" id="statTrades">— trades</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Open Positions</div>
+      <div class="stat-value" id="statOpen">—</div>
+      <div class="stat-sub" id="statExposure">— exposure</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Sharpe Ratio</div>
+      <div class="stat-value" id="statSharpe">—</div>
+      <div class="stat-sub">Target: > 2.0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Max Drawdown</div>
+      <div class="stat-value" id="statDrawdown">—</div>
+      <div class="stat-sub">Limit: 8%</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Profit Factor</div>
+      <div class="stat-value" id="statPF">—</div>
+      <div class="stat-sub">Target: > 1.5</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Brier Score</div>
+      <div class="stat-value" id="statBrier">—</div>
+      <div class="stat-sub">Calibration (lower better)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Daily P&L</div>
+      <div class="stat-value" id="statDailyPnl">—</div>
+      <div class="stat-sub" id="statDailyLimit">Limit: —</div>
+    </div>
+  </div>
+
+  <!-- P&L Chart + Status -->
+  <div class="grid-3" style="margin-bottom:16px;">
+    <div class="panel">
+      <div class="panel-header"><strong>Bankroll Over Time</strong></div>
+      <div class="panel-body">
+        <div class="chart-wrap">
+          <canvas id="pnlChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><strong>Bot Status</strong></div>
+      <div class="panel-body">
+        <div style="margin-bottom:16px;">
+          <div class="stat-label">Current Status</div>
+          <div style="font-size:14px;margin-top:4px;" id="detailStatus">—</div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <div class="stat-label">Last Run</div>
+          <div style="font-size:12px;margin-top:4px;" id="lastRun">—</div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <div class="stat-label">Mode</div>
+          <div style="font-size:12px;margin-top:4px;color:var(--yellow);">PAPER TRADING</div>
+        </div>
+        <div>
+          <div class="stat-label">Config</div>
+          <div style="color:var(--muted);font-size:11px;margin-top:6px;line-height:1.8;" id="configSummary">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Open Positions -->
+  <div class="panel" style="margin-bottom:16px;">
+    <div class="panel-header">
+      <strong>Open Positions</strong>
+      <span id="openCount">0</span>
+    </div>
+    <div id="openPositions">
+      <div class="empty">No open positions</div>
+    </div>
+  </div>
+
+  <!-- Recent Trades -->
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header"><strong>Recent Trades</strong></div>
+      <div id="recentTrades">
+        <div class="empty">No trades yet</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><strong>Failure Log</strong> <span style="color:var(--muted);font-size:10px;">Lessons learned</span></div>
+      <div class="panel-body" id="failureLog">
+        <div class="empty">No failures logged yet</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="last-update" id="lastUpdate">—</div>
+</div>
+
+<div id="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

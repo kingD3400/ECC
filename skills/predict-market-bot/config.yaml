@@ -1,0 +1,52 @@
+# Prediction Market Trading Bot Configuration
+
+# Paper trading settings
+paper_trading: true
+bankroll: 10000.0  # Starting virtual bankroll in USD
+
+# Risk management
+min_edge: 0.04          # Minimum 4% edge required to trade
+kelly_fraction: 0.25    # Quarter-Kelly (use 0.5 for half-Kelly)
+max_position_size: 0.05 # Max 5% of bankroll per position
+max_positions: 15       # Max concurrent open positions
+max_exposure: 0.15      # Max 15% total exposure
+max_daily_loss: 0.15    # Stop trading if daily loss exceeds 15%
+max_drawdown: 0.08      # Block new trades if drawdown exceeds 8%
+
+# Market filters
+min_volume: 200         # Minimum contracts traded
+max_days_to_expiry: 30  # Only trade markets resolving within 30 days
+min_liquidity: 100      # Minimum $100 liquidity in orderbook
+min_price: 0.05         # Ignore markets trading below 5 cents (too illiquid)
+max_price: 0.95         # Ignore markets trading above 95 cents (near resolution)
+anomaly_price_move: 0.10  # Flag markets with >10% price move in 24h
+anomaly_spread: 0.05      # Flag markets with >5 cent spread
+
+# Bot scheduling
+scan_interval: 900      # Scan every 15 minutes (seconds)
+active_hours_start: 8   # Start scanning at 8 AM (UTC)
+active_hours_end: 22    # Stop scanning at 10 PM (UTC)
+
+# AI settings
+ai_model: "claude-sonnet-4-6"  # Claude model to use
+ai_daily_budget: 50.0   # Max $50/day on AI API calls
+ai_max_tokens: 1024     # Max tokens per prediction call
+confidence_threshold: "medium"  # Require at least medium confidence
+
+# Platforms
+platforms:
+  polymarket:
+    enabled: true
+    base_url: "https://clob.polymarket.com"
+    gamma_url: "https://gamma-api.polymarket.com"
+  kalshi:
+    enabled: true
+    base_url: "https://trading-api.kalshi.com/trade-api/v2"
+    demo_url: "https://demo-api.kalshi.co/trade-api/v2"
+    use_demo: true  # Use demo environment (no real money)
+
+# Slippage protection
+max_slippage: 0.02      # Abort if price moves >2% between signal and fill
+
+# Kill switch: create a file named STOP in the bot directory to halt all orders
+kill_switch_file: "STOP"
