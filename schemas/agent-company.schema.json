@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/affaan-m/ECC/schemas/agent-company.schema.json",
+  "title": "ECC Agent Company roster",
+  "description": "Org chart for the ECC agent company: roles, reporting lines, capabilities, and delegation permissions. Consumed by src/company/roster.py and scripts/lib/control-pane/company.js.",
+  "type": "object",
+  "required": ["version", "company", "roles"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "description": "Roster schema version.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "company": {
+      "type": "object",
+      "required": ["name", "gate_owner", "orchestrator"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Human-readable company name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "gate_owner": {
+          "description": "Role id that owns the human approval gate.",
+          "$ref": "#/definitions/roleId"
+        },
+        "orchestrator": {
+          "description": "Role id the orchestrator runs as.",
+          "$ref": "#/definitions/roleId"
+        }
+      }
+    },
+    "roles": {
+      "description": "Map of role id to role definition. Exactly one role must have a null reports_to (the company root).",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/definitions/roleId" },
+      "additionalProperties": { "$ref": "#/definitions/role" }
+    }
+  },
+  "definitions": {
+    "roleId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "integration": {
+      "description": "Capability contract name implemented by an adapter in src/company/integrations/.",
+      "type": "string",
+      "enum": ["crm", "cms", "pm", "comms"]
+    },
+    "role": {
+      "type": "object",
+      "required": ["title", "reports_to", "capabilities"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "description": "Display name shown in the control pane org chart.",
+          "type": "string",
+          "minLength": 1
+        },
+        "reports_to": {
+          "description": "Role id this role reports to, or null for the company root.",
+          "oneOf": [{ "$ref": "#/definitions/roleId" }, { "type": "null" }]
+        },
+        "agent": {
+          "description": "Basename of a persona file in agents/<name>.md. Omit to bind the role to skills only.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "skills": {
+          "description": "Skill directory names under skills/ that this role operates through.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "capabilities": {
+          "description": "Capability tags the orchestrator routes tasks against.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/capability" },
+          "uniqueItems": true
+        },
+        "may_delegate_to": {
+          "description": "Role ids this role is permitted to hand work to.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/roleId" },
+          "uniqueItems": true
+        },
+        "max_concurrent": {
+          "description": "Maximum simultaneously assigned work items before the role is considered saturated.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "gate": {
+          "description": "When true, this role may send a work item back to its author instead of only forward.",
+          "type": "boolean"
+        },
+        "integrations": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/integration" },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

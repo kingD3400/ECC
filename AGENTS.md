@@ -1,6 +1,6 @@
 # Everything Claude Code (ECC) — Agent Instructions
 
-This is a **production-ready AI coding plugin** providing 67 specialized agents, 271 skills, 92 commands, and automated hook workflows for software development.
+This is a **production-ready AI coding plugin** providing 74 specialized agents, 272 skills, 95 commands, and automated hook workflows for software development.
 
 **Version:** 2.0.0
 
@@ -151,9 +151,9 @@ Troubleshoot failures: check test isolation → verify mocks → fix implementat
 ## Project Structure
 
 ```
-agents/          — 67 specialized subagents
-skills/          — 271 workflow skills and domain knowledge
-commands/        — 92 slash commands
+agents/          — 74 specialized subagents
+skills/          — 272 workflow skills and domain knowledge
+commands/        — 95 slash commands
 hooks/           — Trigger-based automations
 rules/           — Always-follow guidelines (common + per-language)
 scripts/         — Cross-platform Node.js utilities

@@ -1,0 +1,123 @@
+# ECC Agent Company — org chart
+#
+# Single source of truth for the autonomous company: who exists, who reports to
+# whom, what each role can do, and who each role may hand work to.
+#
+# Consumed by:
+#   - src/company/roster.py            (Python runtime: routing + delegation checks)
+#   - scripts/lib/control-pane/company.js (Node: org chart + load view)
+#
+# Validated against schemas/agent-company.schema.json.
+#
+# `agent:` names a file in agents/<name>.md. Roles without an `agent:` are bound
+# to existing ECC skills instead of a bespoke persona — deliberately, so the
+# lead-gen / research / ops functions reuse the skills already in this repo.
+
+version: 1
+
+company:
+  name: ECC Agent Company
+  # Role that owns the human approval gate. Nothing dispatches without it.
+  gate_owner: ceo
+  # Role the orchestrator runs as.
+  orchestrator: chief
+
+roles:
+  ceo:
+    title: CEO
+    reports_to: null
+    agent: ceo
+    skills: []
+    capabilities: [set_goals, prioritize, approve]
+    may_delegate_to: [chief]
+    max_concurrent: 2
+    integrations: [pm]
+
+  chief:
+    title: Chief (Orchestrator)
+    reports_to: ceo
+    agent: orchestrator-chief
+    skills: [orch-pipeline, team-agent-orchestration]
+    capabilities: [decompose, route, escalate, unblock]
+    may_delegate_to: [content-lead, design-ops, research-lead, growth-lead, ops-lead]
+    max_concurrent: 4
+    integrations: [pm, comms]
+
+  content-lead:
+    title: Content Lead
+    reports_to: chief
+    agent: content-lead
+    skills: [content-engine, marketing-campaign]
+    capabilities: [content_brief, content_plan, editorial_review]
+    may_delegate_to: [scriptwriter, longform-writer, qa-editor]
+    max_concurrent: 3
+    integrations: [cms, pm]
+
+  scriptwriter:
+    title: Scriptwriter
+    reports_to: content-lead
+    agent: scriptwriter
+    skills: [content-engine]
+    capabilities: [script, shortform, video_outline]
+    may_delegate_to: []
+    max_concurrent: 2
+    integrations: [cms]
+
+  longform-writer:
+    title: Longform Writer
+    reports_to: content-lead
+    agent: longform-writer
+    skills: [content-engine]
+    capabilities: [longform, article, essay]
+    may_delegate_to: []
+    max_concurrent: 2
+    integrations: [cms]
+
+  qa-editor:
+    title: QA Editor
+    reports_to: content-lead
+    agent: qa-editor
+    skills: [content-engine]
+    capabilities: [fact_check, voice_check, quality_gate]
+    may_delegate_to: []
+    max_concurrent: 4
+    # A gate role may send a work item back to its author instead of forward.
+    gate: true
+    integrations: [cms]
+
+  design-ops:
+    title: Design Ops
+    reports_to: chief
+    agent: design-ops
+    skills: []
+    capabilities: [design, asset_production, brand_check]
+    may_delegate_to: []
+    max_concurrent: 2
+    integrations: [cms]
+
+  research-lead:
+    title: Research Lead
+    reports_to: chief
+    skills: [research-ops, deep-research, market-research, data-scraper-agent]
+    capabilities: [research, synthesize, scrape, competitive_scan]
+    may_delegate_to: []
+    max_concurrent: 3
+    integrations: [crm]
+
+  growth-lead:
+    title: Growth Lead (Lead Generation)
+    reports_to: chief
+    skills: [lead-intelligence]
+    capabilities: [lead_gen, qualify, enrich, outreach]
+    may_delegate_to: []
+    max_concurrent: 3
+    integrations: [crm, comms]
+
+  ops-lead:
+    title: Operations Lead
+    reports_to: chief
+    skills: [team-agent-orchestration]
+    capabilities: [schedule, track, workflow_automation]
+    may_delegate_to: []
+    max_concurrent: 3
+    integrations: [pm, comms]

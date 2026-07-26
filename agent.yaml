@@ -161,6 +161,9 @@ commands:
   - build-fix
   - checkpoint
   - code-review
+  - company-approve
+  - company-plan
+  - company-status
   - cost-report
   - cpp-build
   - cpp-review

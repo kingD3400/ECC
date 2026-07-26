@@ -379,8 +379,22 @@ function renderControlPaneHtml() {
           </div>
           <div id="work-items"></div>
         </section>
+        <section>
+          <div class="section-head">
+            <h2>Agent Company</h2>
+            <span class="subtle" id="company-count"></span>
+          </div>
+          <div id="company"></div>
+        </section>
       </div>
       <div class="stack">
+        <section>
+          <div class="section-head">
+            <h2>Comms</h2>
+            <span class="subtle" id="comms-count"></span>
+          </div>
+          <div id="comms"></div>
+        </section>
         <section>
           <div class="section-head">
             <h2>Knowledge</h2>
@@ -554,6 +568,81 @@ function renderControlPaneHtml() {
       });
     }
 
+    // Org chart, flattened to indented rows. A visited set guards against a
+    // reporting cycle in a hand-edited roster: the Python loader rejects cycles,
+    // but this renderer reads the YAML directly and must not hang on one.
+    function companyRows(roles) {
+      const byParent = {};
+      roles.forEach(role => {
+        const key = role.reportsTo || '';
+        (byParent[key] = byParent[key] || []).push(role);
+      });
+
+      const rows = [];
+      const visited = new Set();
+      const walk = (parent, depth) => {
+        (byParent[parent] || []).forEach(role => {
+          if (visited.has(role.id)) return;
+          visited.add(role.id);
+          rows.push({ role, depth });
+          walk(role.id, depth + 1);
+        });
+      };
+      walk('', 0);
+      roles.forEach(role => {
+        if (!visited.has(role.id)) rows.push({ role, depth: 0 });
+      });
+      return rows;
+    }
+
+    function renderCompany(company) {
+      if (!company || !company.enabled) {
+        $('#company-count').textContent = 'not configured';
+        $('#company').innerHTML = '<div class="empty">No agent company roster loaded.</div>';
+        return;
+      }
+
+      $('#company-count').textContent = company.counts.roles + ' roles / ' + company.counts.workItems + ' items';
+      const rows = companyRows(company.roles).map(({ role, depth }) => {
+        const indent = '&nbsp;'.repeat(depth * 3);
+        const badges =
+          (role.gate ? '<span class="pill warn">gate</span>' : '') +
+          (role.saturated ? '<span class="pill bad">saturated</span>' : '');
+        return '<tr>' +
+          '<td>' + indent + '<strong>' + escapeHtml(role.title) + '</strong><br>' +
+          '<span class="subtle">' + indent + escapeHtml(role.id) + '</span></td>' +
+          '<td>' + escapeHtml(role.inFlight) + '/' + escapeHtml(role.maxConcurrent) + ' ' + badges + '</td>' +
+          '<td><span class="subtle">' + escapeHtml(role.capabilities.join(', ')) + '</span></td>' +
+          '</tr>';
+      }).join('');
+
+      $('#company').innerHTML =
+        '<div class="subtle">' + escapeHtml(company.company.name) +
+        ' - gate: ' + escapeHtml(company.company.gateOwner || '-') +
+        ', orchestrator: ' + escapeHtml(company.company.orchestrator || '-') + '</div>' +
+        '<table><thead><tr><th>Role</th><th>Load</th><th>Capabilities</th></tr></thead><tbody>' +
+        rows + '</tbody></table>';
+    }
+
+    function renderComms(company) {
+      const messages = (company && company.comms) || [];
+      $('#comms-count').textContent = messages.length + ' messages';
+      if (!messages.length) {
+        $('#comms').innerHTML = '<div class="empty">No agent traffic yet.</div>';
+        return;
+      }
+
+      // Message bodies are written by agents - always escaped, never trusted.
+      $('#comms').innerHTML = messages.map(message =>
+        '<div class="result">' +
+        '<div class="row"><strong>' + escapeHtml(message.from) + ' -> ' + escapeHtml(message.to) + '</strong>' +
+        '<span class="pill">' + escapeHtml(message.msgType) + '</span></div>' +
+        '<div>' + escapeHtml(message.summary) + '</div>' +
+        '<div class="subtle">' + escapeHtml(String(message.timestamp).slice(0, 19)) + '</div>' +
+        '</div>'
+      ).join('');
+    }
+
     function renderKnowledge(knowledge) {
       $('#knowledge-count').textContent = knowledge.entityCount + ' entities';
       if (!knowledge.results.length) {
@@ -636,6 +725,8 @@ function renderControlPaneHtml() {
       renderMetrics(snapshot.summary);
       renderSessions(snapshot.sessions);
       renderWorkItems(snapshot.workItems);
+      renderCompany(snapshot.company);
+      renderComms(snapshot.company);
       renderKnowledge(snapshot.knowledge);
       renderConnectors(snapshot.connectors);
       renderActions(snapshot.actions.map(action => ({

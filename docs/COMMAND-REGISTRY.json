@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "totalCommands": 92,
+  "totalCommands": 95,
   "commands": [
     {
       "command": "aside",
@@ -46,6 +46,33 @@
       "allAgents": [],
       "skills": [],
       "path": "commands/code-review.md"
+    },
+    {
+      "command": "company-approve",
+      "description": "Approve a proposed agent-company plan at the human gate, promoting its work items from proposed to ready and notifying each assigned role. The only way work is released.",
+      "type": "planning",
+      "primaryAgents": [],
+      "allAgents": [],
+      "skills": [],
+      "path": "commands/company-approve.md"
+    },
+    {
+      "command": "company-plan",
+      "description": "Decompose a company goal into tasks, route each to an agent role by capability and capacity, and write them to the board as a proposed plan. Proposes only — nothing starts until approved.",
+      "type": "review",
+      "primaryAgents": [],
+      "allAgents": [],
+      "skills": [],
+      "path": "commands/company-plan.md"
+    },
+    {
+      "command": "company-status",
+      "description": "Show the agent company org chart with per-role load, the work-item board by status, the inter-agent comms feed, and recorded telemetry.",
+      "type": "planning",
+      "primaryAgents": [],
+      "allAgents": [],
+      "skills": [],
+      "path": "commands/company-status.md"
     },
     {
       "command": "cost-report",
@@ -1009,9 +1036,9 @@
       "build": 2,
       "general": 10,
       "orchestration": 11,
-      "planning": 2,
+      "planning": 4,
       "refactoring": 1,
-      "review": 13,
+      "review": 14,
       "testing": 53
     },
     "topAgents": [

@@ -259,7 +259,10 @@ function createControlPaneServer(options = {}) {
           config: resolvedConfig,
           query: requestUrl.searchParams.get('query') || baseQuery,
           limit: requestUrl.searchParams.get('limit') || 12,
-          allowActions
+          allowActions,
+          // The company panels are part of the web view, so the server always
+          // asks for them; other snapshot consumers keep the cheaper default.
+          includeCompany: true
         });
         sendJson(res, 200, snapshot);
         return;

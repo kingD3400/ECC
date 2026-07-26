@@ -341,6 +341,7 @@
     "release:approval-gate": "node scripts/release-approval-gate.js",
     "release:video-suite": "node scripts/release-video-suite.js",
     "control:pane": "node scripts/control-pane.js",
+    "company:status": "node scripts/company.js status",
     "platform:audit": "node scripts/platform-audit.js",
     "discussion:audit": "node scripts/discussion-audit.js",
     "security:ioc-scan": "node scripts/ci/scan-supply-chain-iocs.js",
@@ -359,6 +360,7 @@
   "dependencies": {
     "@iarna/toml": "^2.2.5",
     "ajv": "^8.18.0",
+    "js-yaml": "^4.2.0",
     "sql.js": "^1.14.1"
   },
   "devDependencies": {
@@ -376,7 +378,7 @@
   },
   "overrides": {
     "markdown-it": ">=14.2.0",
-    "js-yaml": ">=4.2.0"
+    "js-yaml": "$js-yaml"
   },
   "resolutions": {
     "markdown-it": ">=14.2.0",

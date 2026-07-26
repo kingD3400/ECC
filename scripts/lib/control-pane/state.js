@@ -591,6 +591,15 @@ async function buildControlPaneSnapshot(options = {}) {
   const limit = Math.max(1, Math.min(Number.parseInt(String(options.limit || 12), 10) || 12, 50));
   const generatedAt = new Date().toISOString();
   const workItems = await readWorkItemsSnapshot(stateDbPath);
+  // The agent-company view is opt-in for the same reason proximity is: it parses
+  // the roster and opens both databases. It is computed before the ecc2 database
+  // is opened because its primary source is the state store, so it must still be
+  // present when the ecc2 database does not exist yet.
+  let company = null;
+  if (options.includeCompany) {
+    const { buildCompanySnapshot } = require('./company');
+    company = await buildCompanySnapshot({ repoRoot, dbPath, stateDbPath, ...(options.companyOptions || {}) });
+  }
   const base = {
     schemaVersion: SNAPSHOT_SCHEMA_VERSION,
     generatedAt,
@@ -620,6 +629,7 @@ async function buildControlPaneSnapshot(options = {}) {
     },
     connectors: connectorStatus(config, null),
     workItems,
+    company,
     actions: buildControlPaneActions({ repoRoot, query, limit })
   };
 
@@ -658,7 +668,8 @@ async function buildControlPaneSnapshot(options = {}) {
         })
       },
       connectors: connectorStatus(config, db),
-      proximity
+      proximity,
+      company
     };
   } finally {
     db.close();
